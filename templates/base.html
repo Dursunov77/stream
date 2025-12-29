@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flux | Streaming Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        flux: { 900: '#0f172a', 800: '#1e293b', 700: '#334155', 500: '#3b82f6', 400: '#60a5fa', accent: '#00f0ff' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        .custom-scroll::-webkit-scrollbar { width: 4px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-flux-900 text-gray-200 font-sans antialiased">
+
+    {% if messages %}
+        <div class="fixed top-20 right-5 z-[60] space-y-2">
+            {% for message in messages %}
+                <div class="bg-flux-800 border-l-4 border-flux-accent text-white p-4 rounded shadow-2xl flex items-center gap-3 animate-bounce">
+                    <span class="font-bold">{{ message }}</span>
+                    <button onclick="this.parentElement.remove()" class="text-gray-500 hover:text-white">✕</button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <nav class="fixed top-0 w-full z-50 bg-flux-800 border-b border-flux-700 h-16 flex items-center px-4 justify-between shadow-lg gap-4">
+        <div class="flex items-center gap-6 shrink-0">
+            <a href="{% url 'home' %}" class="text-2xl font-black text-white tracking-tighter hover:opacity-80 transition">
+                FLUX<span class="text-flux-accent">.</span>
+            </a>
+            <a href="{% url 'browse' %}" class="text-sm font-bold text-gray-400 hover:text-white transition hidden sm:block">Обзор</a>
+            <a href="{% url 'leaderboard' %}" class="text-sm font-bold text-yellow-500 hover:text-yellow-400 transition hidden sm:flex items-center gap-1">
+                <span>🏆</span> Лидеры
+            </a>
+        </div>
+
+        <div class="flex-1 max-w-lg hidden md:block">
+            <form action="{% url 'search' %}" method="get" class="relative">
+                <input type="text" name="q" placeholder="Поиск стримов, игр..." 
+                       class="w-full bg-flux-900 border border-flux-700 text-gray-200 text-sm rounded-full focus:ring-flux-500 focus:border-flux-500 block pl-4 pr-10 py-2 transition placeholder-gray-500">
+                <button type="submit" class="absolute right-2 top-1.5 text-gray-500 hover:text-white">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                    </svg>
+                </button>
+            </form>
+        </div>
+        
+        <div class="flex items-center gap-4 shrink-0">
+            {% if user.is_authenticated %}
+                <div class="hidden lg:flex items-center gap-1 bg-flux-900 px-3 py-1 rounded-full border border-flux-700 text-xs font-bold text-yellow-400 cursor-default">
+                    {{ user.balance }} 🪙
+                </div>
+
+                <a href="{% url 'profile' %}" class="text-flux-accent font-bold hover:underline flex items-center gap-2">
+                    {% if user.avatar %}
+                        <img src="{{ user.avatar.url }}" class="w-8 h-8 rounded-full object-cover border border-flux-accent">
+                    {% else %}
+                        <div class="w-8 h-8 rounded-full bg-gray-600 flex items-center justify-center font-bold text-xs">{{ user.username|first }}</div>
+                    {% endif %}
+                </a>
+                
+                <form action="{% url 'logout' %}" method="post" class="inline">
+                    {% csrf_token %}
+                    <button type="submit" class="text-gray-400 hover:text-white">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" />
+                        </svg>
+                    </button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}" class="text-gray-300 hover:text-white font-bold text-sm">Вход</a>
+                <a href="{% url 'register' %}" class="bg-flux-500 hover:bg-flux-400 text-white px-5 py-2 rounded font-bold text-sm shadow-[0_0_15px_rgba(59,130,246,0.5)]">Регистрация</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <div class="pt-16 flex h-screen overflow-hidden">
+        
+        <aside class="w-64 bg-flux-800 hidden md:flex flex-col border-r border-flux-700 overflow-y-auto shrink-0 custom-scroll">
+            <div class="p-4">
+                <h3 class="text-[10px] font-bold text-gray-500 uppercase mb-3 tracking-wider flex justify-between items-center">
+                    Live Channels
+                    <span class="bg-red-500/20 text-red-400 px-1.5 py-0.5 rounded text-[9px] border border-red-500/30">LIVE</span>
+                </h3>
+                
+                {% for item in sidebar_streams %}
+                <a href="{% url 'stream_detail' item.pk %}" class="flex items-center gap-3 p-2 hover:bg-flux-900/50 rounded-lg cursor-pointer group transition mb-1 border border-transparent hover:border-flux-700">
+                    <div class="relative shrink-0">
+                        <div class="w-8 h-8 rounded-full bg-flux-700 border border-transparent group-hover:border-flux-accent overflow-hidden">
+                            {% if item.streamer.avatar %}
+                                <img src="{{ item.streamer.avatar.url }}" class="w-full h-full object-cover">
+                            {% else %}
+                                <div class="w-full h-full bg-gray-600 flex items-center justify-center text-[10px] font-bold text-white">{{ item.streamer.username|first|upper }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-flux-800"></div>
+                    </div>
+                    
+                    <div class="overflow-hidden w-full">
+                        <div class="flex justify-between items-center">
+                            <p class="text-sm font-bold text-gray-300 group-hover:text-white truncate max-w-[90px]">{{ item.streamer.username }}</p>
+                        </div>
+                        <p class="text-xs text-gray-500 truncate group-hover:text-flux-accent transition">
+                            {% if item.category %}
+                                {{ item.category.name }}
+                            {% else %}
+                                Just Chatting
+                            {% endif %}
+                        </p>
+                    </div>
+                </a>
+                {% empty %}
+                    <div class="text-center py-6 opacity-50"><p class="text-xs text-gray-400">Нет эфиров</p></div>
+                {% endfor %}
+            </div>
+        </aside>
+
+        <main class="flex-1 overflow-y-auto bg-flux-900 p-6 relative">
+            {% block content %}
+            {% endblock %}
+        </main>
+    </div>
+</body>
+</html>

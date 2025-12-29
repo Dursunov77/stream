@@ -1,0 +1,226 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="flex h-[calc(100vh-5rem)] -m-6 overflow-hidden"> 
+    
+    <div class="flex-1 flex flex-col bg-black relative overflow-y-auto custom-scroll">
+        
+        <div class="w-full aspect-video bg-black flex items-center justify-center relative group shrink-0 border-b border-flux-800">
+            {% if stream.is_live %}
+                {% if stream.video_url %}
+                    <iframe class="w-full h-full" src="{{ stream.video_url }}" title="Stream Video" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                {% else %}
+                    {% if stream.image %}
+                         <img src="{{ stream.image.url }}" class="absolute inset-0 w-full h-full object-cover opacity-30 blur-md">
+                    {% endif %}
+                    <div class="z-10 text-center relative">
+                        <div class="w-20 h-20 bg-flux-500/20 rounded-full flex items-center justify-center mx-auto mb-4 border border-flux-500/50 backdrop-blur animate-pulse">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-10 h-10 text-white">
+                              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                              <path stroke-linecap="round" stroke-linejoin="round" d="M15.91 11.672a.375.375 0 010 .656l-5.603 3.113a.375.375 0 01-.557-.328V8.887c0-.286.307-.466.557-.327l5.603 3.112z" />
+                            </svg>
+                        </div>
+                        <p class="text-xl font-bold text-white">Стрим идет</p>
+                        <p class="text-sm text-gray-400">Но видео не подключено</p>
+                    </div>
+                {% endif %}
+            {% else %}
+                {% if stream.image %}
+                     <img src="{{ stream.image.url }}" class="absolute inset-0 w-full h-full object-cover opacity-20 grayscale">
+                {% endif %}
+                <div class="z-10 text-center relative bg-black/80 p-8 rounded-xl border border-gray-800">
+                    <p class="text-4xl font-black text-gray-500 tracking-widest uppercase mb-2">Offline</p>
+                    <p class="text-gray-400 text-sm">Трансляция завершена</p>
+                    <button class="mt-4 text-flux-accent hover:underline text-sm font-bold">Смотреть записи</button>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="p-6 bg-flux-900 flex-1">
+            <div class="flex justify-between items-start mb-6">
+                <div class="flex gap-4">
+                    <div class="w-16 h-16 rounded-full bg-flux-800 border-2 border-flux-accent p-0.5 shrink-0 relative">
+                         {% if stream.streamer.avatar %}
+                            <img src="{{ stream.streamer.avatar.url }}" class="w-full h-full rounded-full object-cover">
+                        {% else %}
+                            <div class="w-full h-full rounded-full bg-gray-600"></div>
+                        {% endif %}
+                        {% if stream.is_live %}
+                            <div class="absolute bottom-0 right-0 w-4 h-4 bg-red-500 rounded-full border-2 border-flux-900"></div>
+                        {% endif %}
+                    </div>
+                    
+                    <div>
+                        <h1 class="text-2xl font-black text-white leading-tight mb-1">{{ stream.title }}</h1>
+                        <div class="flex flex-col">
+                            <div class="flex items-center gap-3">
+                                <span class="text-flux-accent font-bold text-lg">{{ stream.streamer.username }}</span>
+                                {% if stream.category %}
+                                    <span class="text-gray-500 text-sm bg-flux-800 px-2 rounded">{{ stream.category.name }}</span>
+                                {% endif %}
+                            </div>
+                            <span class="text-gray-500 text-xs font-bold mt-1">
+                                {{ stream.streamer.follower_count }} followers
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex gap-3 items-center">
+                    
+                    {% if request.user == stream.streamer and stream.is_live %}
+                        <a href="{% url 'stop_stream' stream.pk %}" class="bg-red-600 hover:bg-red-700 text-white px-6 py-2 rounded font-bold text-sm transition uppercase shadow-[0_0_15px_rgba(220,38,38,0.5)] flex items-center gap-2 animate-pulse">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+                              <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 7.5A2.25 2.25 0 017.5 5.25h9a2.25 2.25 0 012.25 2.25v9a2.25 2.25 0 01-2.25 2.25h-9a2.25 2.25 0 01-2.25-2.25v-9z" />
+                            </svg>
+                            Завершить
+                        </a>
+                    {% endif %}
+
+                    {% if request.user != stream.streamer %}
+                        <a href="{% url 'follow_toggle' stream.streamer.id %}" class="
+                           {% if request.user in stream.streamer.followers.all %}
+                                bg-flux-800 text-gray-400 border border-gray-600 hover:bg-red-900/50 hover:text-red-500 hover:border-red-500
+                           {% else %}
+                                bg-flux-accent text-black hover:bg-white border border-transparent shadow-[0_0_15px_rgba(0,240,255,0.4)]
+                           {% endif %}
+                           px-6 py-2 rounded font-bold text-sm transition uppercase flex items-center justify-center min-w-[120px]">
+                           {% if request.user in stream.streamer.followers.all %}Unfollow{% else %}Follow{% endif %}
+                        </a>
+
+                        <a href="{% url 'subscribe_toggle' stream.streamer.id %}" class="
+                           {% if request.user in stream.streamer.subscribers.all %}
+                                bg-yellow-500 text-black border border-yellow-400 hover:bg-yellow-400
+                           {% else %}
+                                bg-flux-500 text-white hover:bg-flux-400 border border-transparent shadow-lg shadow-blue-500/20
+                           {% endif %}
+                           px-6 py-2 rounded font-bold text-sm transition uppercase flex items-center justify-center gap-2">
+                           {% if request.user in stream.streamer.subscribers.all %}★ Subbed{% else %}Subscribe{% endif %}
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="mb-4 flex flex-wrap gap-2">
+                {% for tag in stream.tags.all %}
+                    <span class="bg-flux-700 text-gray-300 text-xs px-2 py-1 rounded-full font-bold hover:bg-flux-600 cursor-pointer">#{{ tag.name }}</span>
+                {% endfor %}
+            </div>
+
+            <div class="bg-flux-800/50 p-6 rounded-xl border border-flux-800 text-gray-300 text-sm leading-relaxed">
+                <h3 class="font-bold text-gray-500 uppercase text-xs mb-3 tracking-wider">О стриме</h3>
+                {{ stream.description|default:"Стример не добавил описание."|linebreaks }}
+            </div>
+        </div>
+    </div>
+
+    <div class="w-80 bg-flux-800 border-l border-flux-700 flex flex-col hidden lg:flex h-full shrink-0">
+        <div class="h-12 border-b border-flux-700 flex items-center justify-between px-4 bg-flux-800 z-10">
+            <span class="font-bold text-gray-400 text-xs uppercase tracking-wider">Чат трансляции</span>
+            <div class="flex items-center gap-2">
+                {% if stream.is_live %}
+                    <div class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></div>
+                    <span class="text-[10px] font-bold text-gray-400">LIVE</span>
+                {% else %}
+                    <span class="text-[10px] font-bold text-gray-500">OFFLINE</span>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="flex-1 p-4 space-y-4 overflow-y-auto custom-scroll flex flex-col" id="chat-container">
+            <div class="text-xs bg-flux-900/50 p-2 rounded border border-flux-700/50 text-gray-400 text-center mb-2">
+                Добро пожаловать в чат!
+            </div>
+
+            {% for msg in stream.messages.all %}
+            {% if "DONATED" in msg.text %}
+                <div class="text-sm p-3 rounded bg-gradient-to-r from-yellow-900/50 to-transparent border-l-4 border-yellow-500 animate-fade-in shadow-lg">
+                    <span class="font-black text-yellow-400 mr-1 shadow-black drop-shadow-md">{{ msg.user.username }}</span>
+                    <span class="text-yellow-200 font-bold uppercase tracking-wide">{{ msg.text }}</span>
+                    <span class="ml-1 text-xl">💎</span>
+                </div>
+            {% else %}
+                <div class="text-sm group break-words leading-snug">
+                    <span class="font-bold cursor-pointer hover:underline text-gray-300 mr-1" 
+                          style="color: {% cycle '#3b82f6' '#00f0ff' '#a855f7' '#f472b6' '#34d399' %};">
+                        {{ msg.user.username }}:
+                    </span>
+                    <span class="text-gray-300 group-hover:text-white transition">{{ msg.text }}</span>
+                </div>
+            {% endif %}
+            {% empty %}
+                <div class="flex-1 flex items-center justify-center opacity-30">
+                    <p class="text-xs text-gray-500 uppercase font-bold">Нет сообщений</p>
+                </div>
+            {% endfor %}
+        </div>
+        
+        {% if user.is_authenticated %}
+        <div class="px-4 pb-2">
+            <a href="{% url 'claim_coins' %}" class="w-full bg-flux-accent/10 hover:bg-flux-accent/20 border border-flux-accent/30 text-flux-accent font-bold py-2 rounded flex items-center justify-center gap-2 transition hover:scale-[1.02] active:scale-95 group">
+                <span class="text-xl group-hover:rotate-12 transition">🎁</span>
+                <span class="text-xs uppercase tracking-wider">Забрать +50 монет</span>
+            </a>
+        </div>
+        {% endif %}
+
+        {% if user.is_authenticated and stream.is_live %}
+        <div class="px-4 py-2 flex gap-2 justify-center bg-flux-800 border-t border-flux-700/50 pt-3">
+            <button onclick="sendDonate('DONATED $5!')" class="bg-green-600/20 hover:bg-green-600/40 text-green-400 border border-green-600/50 px-3 py-1 rounded text-xs font-bold transition">
+                💎 $5
+            </button>
+            <button onclick="sendDonate('DONATED $10!')" class="bg-purple-600/20 hover:bg-purple-600/40 text-purple-400 border border-purple-600/50 px-3 py-1 rounded text-xs font-bold transition">
+                💎 $10
+            </button>
+            <button onclick="sendDonate('DONATED $50!!!')" class="bg-yellow-600/20 hover:bg-yellow-600/40 text-yellow-400 border border-yellow-600/50 px-3 py-1 rounded text-xs font-bold transition">
+                💎 $50
+            </button>
+        </div>
+        {% endif %}
+
+        <div class="p-4 bg-flux-800 border-t border-flux-700">
+            {% if user.is_authenticated %}
+                <form method="post" autocomplete="off" class="relative" id="chat-form">
+                    {% csrf_token %}
+                    <input type="text" id="msg-input" name="message_text" required placeholder="Написать в чат..." 
+                           class="w-full bg-flux-900 border border-flux-700 hover:border-flux-600 rounded-lg pl-4 pr-10 py-3 text-white text-sm focus:outline-none focus:border-flux-accent focus:ring-1 focus:ring-flux-accent transition placeholder-gray-500 font-medium">
+                    
+                    <button type="submit" class="absolute right-3 top-3 text-flux-500 hover:text-white p-1 rounded transition hover:bg-flux-700">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5">
+                          <path d="M3.478 2.405a.75.75 0 00-.926.94l2.432 7.905H13.5a.75.75 0 010 1.5H4.984l-2.432 7.905a.75.75 0 00.926.94 60.519 60.519 0 0018.445-8.986.75.75 0 000-1.218A60.517 60.517 0 003.478 2.405z" />
+                        </svg>
+                    </button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}" class="block w-full bg-flux-500 hover:bg-flux-400 text-white font-bold py-3 rounded text-sm transition text-center shadow-lg shadow-blue-500/20">
+                    Войти в чат
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+    const chatContainer = document.getElementById('chat-container');
+    if(chatContainer) {
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    // Скрипт для отправки доната
+    function sendDonate(text) {
+        const input = document.getElementById('msg-input');
+        const form = document.getElementById('chat-form');
+        if(input && form) {
+            input.value = text;
+            form.submit();
+        }
+    }
+</script>
+
+<style>
+    .custom-scroll::-webkit-scrollbar { width: 4px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: #475569; }
+</style>
+{% endblock %}

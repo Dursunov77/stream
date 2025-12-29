@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    <div class="text-center mb-12">
+        <h1 class="text-5xl font-black text-white mb-2 tracking-tighter">HALL OF <span class="text-flux-accent">FAME</span></h1>
+        <p class="text-gray-400">Лучшие из лучших на платформе Flux</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+        
+        <div class="bg-flux-800 rounded-2xl border border-flux-700 overflow-hidden shadow-2xl relative">
+            <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-purple-500 to-pink-500"></div>
+            <div class="p-6 border-b border-flux-700 flex justify-between items-center">
+                <h2 class="text-2xl font-bold text-white flex items-center gap-3">
+                    <span class="text-3xl">👑</span> Топ Стримеры
+                </h2>
+                <span class="text-xs font-bold text-purple-400 uppercase">По подписчикам</span>
+            </div>
+            
+            <div class="divide-y divide-flux-700">
+                {% for user in top_streamers %}
+                <div class="p-4 flex items-center gap-4 hover:bg-flux-900/50 transition group">
+                    <div class="text-2xl font-black text-flux-700 w-8 text-center group-hover:text-flux-accent transition">#{{ forloop.counter }}</div>
+                    
+                    <div class="w-12 h-12 rounded-full bg-flux-700 p-0.5 border-2 border-transparent group-hover:border-purple-500 transition">
+                         {% if user.avatar %}
+                            <img src="{{ user.avatar.url }}" class="w-full h-full rounded-full object-cover">
+                        {% else %}
+                            <div class="w-full h-full rounded-full bg-gray-600"></div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="flex-1">
+                        <p class="font-bold text-white text-lg group-hover:text-purple-400 transition">{{ user.username }}</p>
+                        <p class="text-xs text-gray-500">Streamer</p>
+                    </div>
+                    
+                    <div class="text-right">
+                        <p class="font-black text-white text-xl">{{ user.follower_count }}</p>
+                        <p class="text-[10px] text-gray-500 uppercase font-bold">Followers</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="bg-flux-800 rounded-2xl border border-flux-700 overflow-hidden shadow-2xl relative">
+            <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-yellow-400 to-orange-500"></div>
+            <div class="p-6 border-b border-flux-700 flex justify-between items-center">
+                <h2 class="text-2xl font-bold text-white flex items-center gap-3">
+                    <span class="text-3xl">💰</span> Топ Богачи
+                </h2>
+                <span class="text-xs font-bold text-yellow-500 uppercase">По монетам</span>
+            </div>
+            
+            <div class="divide-y divide-flux-700">
+                {% for user in rich_users %}
+                <div class="p-4 flex items-center gap-4 hover:bg-flux-900/50 transition group">
+                    <div class="text-2xl font-black text-flux-700 w-8 text-center group-hover:text-yellow-500 transition">#{{ forloop.counter }}</div>
+                    
+                    <div class="w-12 h-12 rounded-full bg-flux-700 p-0.5 border-2 border-transparent group-hover:border-yellow-500 transition">
+                         {% if user.avatar %}
+                            <img src="{{ user.avatar.url }}" class="w-full h-full rounded-full object-cover">
+                        {% else %}
+                            <div class="w-full h-full rounded-full bg-gray-600"></div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="flex-1">
+                        <p class="font-bold text-white text-lg group-hover:text-yellow-400 transition">{{ user.username }}</p>
+                        <p class="text-xs text-gray-500">Viewer</p>
+                    </div>
+                    
+                    <div class="text-right">
+                        <p class="font-black text-yellow-400 text-xl flex items-center justify-end gap-1">
+                            {{ user.balance }} <span>🪙</span>
+                        </p>
+                        <p class="text-[10px] text-gray-500 uppercase font-bold">Flux Coins</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

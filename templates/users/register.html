@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="flex flex-col items-center justify-center min-h-[80vh] py-10">
+    <div class="w-full max-w-md bg-flux-800 rounded-lg shadow border border-gray-700 p-8">
+        <h2 class="text-2xl font-bold text-white text-center mb-2">Присоединяйся к Flux</h2>
+        <p class="text-gray-400 text-center text-sm mb-6">Создай аккаунт и начни стримить</p>
+        
+        <form method="post" class="space-y-4">
+            {% csrf_token %}
+            
+            {% for field in form %}
+            <div>
+                <label class="block mb-2 text-sm font-medium text-gray-300">{{ field.label }}</label>
+                {{ field }}
+                <div class="text-xs text-gray-500 mt-1 space-y-1">
+                    {{ field.help_text|safe }}
+                </div>
+                {% if field.errors %}
+                    <p class="text-red-500 text-xs mt-1">{{ field.errors.0 }}</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+
+            <button type="submit" class="w-full text-white bg-flux-accent text-black hover:bg-white focus:ring-4 focus:outline-none focus:ring-cyan-300 font-black rounded-lg text-sm px-5 py-3 text-center transition mt-4">
+                ЗАРЕГИСТРИРОВАТЬСЯ
+            </button>
+            
+            <p class="text-sm font-light text-gray-400 text-center mt-4">
+                Уже есть аккаунт? <a href="{% url 'login' %}" class="font-medium text-flux-500 hover:underline">Войти</a>
+            </p>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto mt-10">
+    <div class="bg-flux-800 rounded-xl p-8 border border-flux-700 shadow-2xl">
+        <h2 class="text-2xl font-bold text-white mb-6">Настройка трансляции</h2>
+        
+        <form method="post" enctype="multipart/form-data" class="space-y-6">
+            {% csrf_token %}
+            
+            {% for field in form %}
+            <div>
+                <label class="block mb-2 text-sm font-bold text-gray-300">{{ field.label }}</label>
+                
+                {% if field.name == 'tags' %}
+                    <div class="grid grid-cols-2 gap-2 bg-flux-900 p-4 rounded border border-flux-700 max-h-40 overflow-y-auto">
+                        {% for checkbox in field %}
+                            <div class="flex items-center gap-2">
+                                {{ checkbox.tag }}
+                                <span class="text-sm text-gray-300">{{ checkbox.choice_label }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1">Выберите один или несколько</p>
+                {% else %}
+                    {{ field }}
+                {% endif %}
+
+                {% if field.errors %}
+                    <p class="text-red-500 text-xs mt-1">{{ field.errors.0 }}</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+
+            <div class="flex justify-end pt-4">
+                <button type="submit" class="bg-flux-accent text-black hover:bg-white font-black rounded px-8 py-3 transition uppercase tracking-wide">
+                    Запустить эфир
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
